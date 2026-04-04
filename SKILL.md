@@ -5,9 +5,10 @@ description: Use when user wants to build, redesign, or clone a Shopify store us
 
 # Shopify Store Builder
 
-> **Version 1.1.0** (2026-04-03)
+> **Version 1.2.0** (2026-04-04)
 >
 > **Changelog:**
+> - v1.2.0: Added Nano Banana MCP for AI image generation, one-line installer
 > - v1.1.0: Added verification protocol (Firecrawl + store password), 17 Shopify-specific gotchas, pre-deploy checklist, mandatory HTML-first workflow, CSS !important rules, font loading fix
 > - v1.0.0: Initial release — clone/redesign/build modes, StorePipe MCP integration, brand discovery flow
 
@@ -25,6 +26,37 @@ Shopify expert skill powered by StorePipe MCP. Builds, redesigns, or clones Shop
 
 - **StorePipe MCP** — theme editing, product creation, image uploads
 - **Firecrawl MCP** — store analysis for Clone mode AND visual verification of deployed themes
+- **Nano Banana MCP** (optional) — AI image generation via Google Gemini 2.5 Flash. Use for generating product images, hero banners, lifestyle photos, and brand assets when cloning or building stores. Install via: `npx nano-banana-mcp` (requires a Gemini API key from https://aistudio.google.com/app/apikey)
+
+### Nano Banana MCP Setup
+
+To add Nano Banana for AI image generation, add this to your Claude Code MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "nano-banana": {
+      "command": "npx",
+      "args": ["nano-banana-mcp"],
+      "env": {
+        "GEMINI_API_KEY": "your-gemini-api-key-here"
+      }
+    }
+  }
+}
+```
+
+**Available tools:**
+- `generate_image` — Create images from text descriptions (product shots, hero images, lifestyle photos)
+- `edit_image` — Modify existing images with text prompts
+- `continue_editing` — Iteratively refine the last generated image
+- `get_last_image_info` — Check current image state
+
+**When to use Nano Banana in this skill:**
+- Clone mode: generate product images that match the reference site's photography style
+- New build mode: create hero banners, product shots, and lifestyle images matching the brand identity
+- When the user doesn't have their own product photography yet
+- To create placeholder images that match a specific aesthetic (minimalist jewelry on white, lifestyle shots, etc.)
 
 ## IMPORTANT: Store Verification Requirements
 
@@ -191,13 +223,21 @@ Present analysis to user with plan for their brand adaptation. Get confirmation.
 | **Design tokens** | Extract and reuse exact colors, fonts, border-radius, shadows from reference CSS |
 | **Goal** | Side-by-side, both stores look like same agency designed them |
 
-### Image Recreation
+### Image Recreation (using Nano Banana MCP)
+
+If Nano Banana MCP is connected, use it to generate original images:
 
 For each reference image:
 1. Analyze: subject, pose, angle, lighting, color temperature, background, mood, aspect ratio
-2. Write exact-match AI prompt reproducing the same scene
-3. Generate via AI image tool (preferred) — should look like same photoshoot
-4. Unsplash fallback with specific keywords if AI generation unavailable
+2. Write exact-match prompt reproducing the same scene
+3. Use `generate_image` from Nano Banana to create the image
+4. Use `continue_editing` to refine until it matches the reference style
+5. Upload the generated image to Shopify via `upload_theme_image`
+
+If Nano Banana is NOT available:
+- Use reference site images during development (for local preview only)
+- Unsplash fallback with specific keywords
+- Tell the user to replace with their own product photography before publishing
 5. Upload via `upload_theme_image`
 
 ## Verification Protocol
